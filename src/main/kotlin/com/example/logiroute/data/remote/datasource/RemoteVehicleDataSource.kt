@@ -1,5 +1,4 @@
-package com.example.logiroute.data.remote.datasource.vehicle
-
+package com.example.logiroute.data.remote.datasource
 import com.example.logiroute.data.remote.dto.vehicle.CreateVehicleRequestDto
 import com.example.logiroute.data.remote.dto.vehicle.UpdateVehicleRequestDto
 import com.example.logiroute.data.remote.dto.vehicle.VehicleResponseDto

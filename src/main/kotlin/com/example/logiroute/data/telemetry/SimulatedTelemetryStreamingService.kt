@@ -2,7 +2,7 @@ package com.example.logiroute.data.telemetry
 
 import com.example.logiroute.domain.model.Vehicle
 import com.example.logiroute.domain.model.telemetry.VehicleTelemetry
-import com.example.logiroute.domain.service.TelemetryStreamingService
+import com.example.logiroute.domain.model.telemetry.TelemetryStreamingService
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow

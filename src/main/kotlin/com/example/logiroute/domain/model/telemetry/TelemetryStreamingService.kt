@@ -1,7 +1,6 @@
-package com.example.logiroute.domain.service
+package com.example.logiroute.domain.model.telemetry
 
 import com.example.logiroute.domain.model.Vehicle
-import com.example.logiroute.domain.model.telemetry.VehicleTelemetry
 import kotlinx.coroutines.flow.Flow
 
 interface TelemetryStreamingService {
