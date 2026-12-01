@@ -1,16 +1,13 @@
 package com.example.logiroute.domain.usecase
 
 import com.example.logiroute.domain.model.Package
+import com.example.logiroute.domain.model.FeatureBounds
+import com.example.logiroute.domain.model.NormalizedPoint
+import com.example.logiroute.domain.model.request.ClassifySectorRequest
 import com.example.logiroute.domain.repository.PackageRepository
 import com.example.logiroute.domain.util.suspendRunCatching
 import kotlin.math.pow
 import kotlin.math.sqrt
-
-data class ClassifySectorRequest(
-    val latitude: Double,
-    val longitude: Double,
-    val weight: Double
-)
 
 class ClassifyPackageSectorUseCase(
     private val packageRepository: PackageRepository
@@ -28,7 +25,12 @@ class ClassifyPackageSectorUseCase(
         }
 
         val bounds = calculateFeatureBounds(request, historicalPackages)
-        val targetPoint = createNormalizedPoint(request.latitude, request.longitude, request.weight, bounds)
+        val targetPoint = createNormalizedPoint(
+            request.latitude,
+            request.longitude,
+            request.weight,
+            bounds
+        )
 
         historicalPackages
             .map { historyPkg ->
@@ -49,16 +51,6 @@ class ClassifyPackageSectorUseCase(
             ?.key ?: "CENTRAL"
     }
 
-    private data class FeatureBounds(
-        val minLat: Double, val maxLat: Double,
-        val minLon: Double, val maxLon: Double,
-        val minWeight: Double, val maxWeight: Double
-    )
-
-    private data class NormalizedPoint(
-        val lat: Double, val lon: Double, val weight: Double
-    )
-
     private fun calculateFeatureBounds(
         target: ClassifySectorRequest,
         history: List<Package>
@@ -68,9 +60,12 @@ class ClassifyPackageSectorUseCase(
         val allWeights = history.map { it.weight } + target.weight
 
         return FeatureBounds(
-            minLat = allLats.min(), maxLat = allLats.max(),
-            minLon = allLons.min(), maxLon = allLons.max(),
-            minWeight = allWeights.min(), maxWeight = allWeights.max()
+            minLat = allLats.min(),
+            maxLat = allLats.max(),
+            minLon = allLons.min(),
+            maxLon = allLons.max(),
+            minWeight = allWeights.min(),
+            maxWeight = allWeights.max()
         )
     }
 
@@ -89,5 +84,9 @@ class ClassifyPackageSectorUseCase(
         if (max == min) 0.0 else (value - min) / (max - min)
 
     private fun calculateDistance(p1: NormalizedPoint, p2: NormalizedPoint): Double =
-        sqrt((p1.lat - p2.lat).pow(2) + (p1.lon - p2.lon).pow(2) + (p1.weight - p2.weight).pow(2))
+        sqrt(
+            (p1.lat - p2.lat).pow(2) +
+                    (p1.lon - p2.lon).pow(2) +
+                    (p1.weight - p2.weight).pow(2)
+        )
 }
