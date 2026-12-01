@@ -3,7 +3,6 @@ package com.example.logiroute.presentation.cli
 import com.example.logiroute.domain.model.LastMileWaypoint
 import com.example.logiroute.domain.model.request.OptimizeLastMileRouteRequest
 import com.example.logiroute.domain.usecase.OptimizeLastMileRouteUseCase
-import com.example.logiroute.domain.util.crud.warehouse.ReadWarehouseUseCase
 
 class LastMileCli(
     private val readWarehouseUseCase: com.example.logiroute.domain.util.crud.warehouse.ReadWarehouseUseCase,
