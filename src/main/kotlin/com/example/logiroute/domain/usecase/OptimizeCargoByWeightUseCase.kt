@@ -2,6 +2,8 @@ package com.example.logiroute.domain.usecase
 
 import com.example.logiroute.domain.model.Package
 import com.example.logiroute.domain.model.Priority
+import com.example.logiroute.domain.util.Capacity
+import com.example.logiroute.domain.util.Selection
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -23,7 +25,11 @@ class OptimizeCargoByWeightUseCase {
         }
 
         var states = linkedMapOf(
-            Capacity(0, 0) to Selection(score = 0, previous = null, index = null)
+            Capacity(0, 0) to Selection(
+                score = 0,
+                previous = null,
+                index = null
+            )
         )
 
         packages.forEachIndexed { index, packageItem ->
@@ -103,17 +109,6 @@ class OptimizeCargoByWeightUseCase {
 
         return if (roundUp) ceil(scaled).toInt() else floor(scaled).toInt()
     }
-
-    private data class Capacity(
-        val weight: Int,
-        val volume: Int
-    )
-
-    private data class Selection(
-        val score: Int,
-        val previous: Selection?,
-        val index: Int?
-    )
 
     private companion object {
         const val UNITS_PER_UNIT = 1_000

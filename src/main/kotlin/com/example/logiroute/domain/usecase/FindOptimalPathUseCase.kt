@@ -5,14 +5,15 @@ import com.example.logiroute.domain.cache.RouteCostMetric
 import com.example.logiroute.domain.cache.RoutePathCache
 import com.example.logiroute.domain.model.Route
 import com.example.logiroute.domain.model.Warehouse
+import com.example.logiroute.domain.model.result.DijkstraMetricsSnapshot
 import com.example.logiroute.domain.repository.RouteRepository
 import com.example.logiroute.domain.repository.WarehouseRepository
+import com.example.logiroute.domain.util.DijkstraState
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlin.time.TimeSource
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
-
+import kotlin.time.TimeSource
 
 class FindOptimalPathUseCase(
     private val warehousesRepository: WarehouseRepository,
@@ -127,6 +128,7 @@ class FindOptimalPathUseCase(
 
         adjacencyMap
     }
+
     private fun createInitialState(
         adjacencyMap: Map<Warehouse, List<Route>>
     ): DijkstraState {
@@ -246,15 +248,4 @@ class FindOptimalPathUseCase(
 
         return path.reversed()
     }
-
-    private data class DijkstraState(
-        val distances: MutableMap<Warehouse, Double>,
-        val visited: MutableSet<Warehouse>,
-        val parents: MutableMap<Warehouse, Warehouse>
-    )
-    data class DijkstraMetricsSnapshot(
-        val executions: Long,
-        val elapsedNanos: Long
-    )
-
 }
