@@ -3,23 +3,11 @@ package com.example.logiroute.domain.usecase
 import com.example.logiroute.domain.model.Warehouse
 import kotlin.math.max
 import kotlin.math.min
+import com.example.logiroute.domain.model.SpatialDirection
+import com.example.logiroute.domain.model.result.SpatialLookupResult
+import com.example.logiroute.domain.util.EncodingState
+import com.example.logiroute.domain.util.GeohashBounds
 
-data class SpatialLookupResult(
-    val targetGeohash: String,
-    val neighborGeohashes: Map<SpatialDirection, String>,
-    val nearbyWarehouses: List<Warehouse>
-)
-
-enum class SpatialDirection(val latitudeOffset: Int, val longitudeOffset: Int) {
-    NORTH(1, 0),
-    SOUTH(-1, 0),
-    EAST(0, 1),
-    WEST(0, -1),
-    NORTH_EAST(1, 1),
-    NORTH_WEST(1, -1),
-    SOUTH_EAST(-1, 1),
-    SOUTH_WEST(-1, -1)
-}
 
 class SpatialWarehouseLookupUseCase {
 
@@ -93,7 +81,10 @@ class SpatialWarehouseLookupUseCase {
     ): String {
         var state = EncodingState(
             latitudeBounds = MIN_LATITUDE to MAX_LATITUDE,
-            longitudeBounds = MIN_LONGITUDE to MAX_LONGITUDE
+            longitudeBounds = MIN_LONGITUDE to MAX_LONGITUDE,
+            isLongitudeBit = INITIAL_TURN_IS_LONGITUDE,
+            bitCount = INITIAL_BIT_COUNT,
+            bitAccumulator = INITIAL_BIT_ACCUMULATOR
         )
         val encodedBuilder = StringBuilder(precision)
 
@@ -309,19 +300,4 @@ class SpatialWarehouseLookupUseCase {
         searchPrefixes.any { prefix ->
             indexedPrefix.startsWith(prefix) || prefix.startsWith(indexedPrefix)
         }
-
-    private data class EncodingState(
-        val latitudeBounds: Pair<Double, Double>,
-        val longitudeBounds: Pair<Double, Double>,
-        val isLongitudeBit: Boolean = INITIAL_TURN_IS_LONGITUDE,
-        val bitCount: Int = INITIAL_BIT_COUNT,
-        val bitAccumulator: Int = INITIAL_BIT_ACCUMULATOR
-    )
-
-    private data class GeohashBounds(
-        val minLatitude: Double,
-        val maxLatitude: Double,
-        val minLongitude: Double,
-        val maxLongitude: Double
-    )
 }
