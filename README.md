@@ -150,14 +150,14 @@ LogiRoute represents the team's primary production-grade Backend system built in
 
 ## 🛡️ Mentor Contributions & Quality Engineering ([Deema AL-Maqadma](https://github.com/Deema-AL-Maqadma))
 
-Key mentorship, architecture governance, automated quality engineering, and feature contributions by **Deema Almqadma** ([@Deema-AL-Maqadma](https://github.com/Deema-AL-Maqadma)):
+Key mentorship, architecture governance, automated quality engineering, and feature contributions by ([@Deema-AL-Maqadma])
 
 - **CI/CD Pipeline & Automated Verification:** Configured GitHub Actions workflows so the project compiles, runs static analysis, and executes unit tests automatically before merging changes into branches, including configuring Ubuntu runner execution and making Gradle executable for CI builds.
 - **Static Code Analysis (Detekt):** Integrated Detekt static analysis to enforce code cleanliness and structural health, and calibrated configuration thresholds (such as `LongMethod`, `ReturnCount`, and loop jump rules) to fit project needs cleanly.
 - **Automated Architecture Governance (Konsist):** Built Konsist architecture tests to verify layer isolation (keeping the `domain` layer free from `data` and serialization dependencies) and enforce naming and contract conventions across validators, use cases (`invoke`), and DTOs (`Dto` with `@Serializable`).
 - **Codebase & Domain Restructuring:** Organized clean architectural package boundaries, restructured domain models, exceptions, requests, logic, and use cases, resolved model conflicts, and cleaned up entry-point imports.
 - **Package Assignment Ring Service:** Implemented ring-based package assignment, package slot calculation, clockwise vehicle lookup, breakdown reassignment, and assignment stability validation, verified with test runs including controlled dummy data to avoid CSV noise.
-- **Geohash Spatial Indexer:** Built Geohash encoding from scratch (latitude/longitude binary interleaving and standard Base-32 encoding), supported precision levels, computed the 8 surrounding neighbors with boundary handling, and indexed warehouses by geohash prefix for fast proximity lookups, verified with dummy data with accurate expected results.[span_0](start_span)[span_0](end_span)[span_1](start_span)[span_1](end_span)[span_2](start_span)[span_2](end_span)[span_3](start_span)[span_3](end_span)[span_4](start_span)[span_4](end_span)[span_5](start_span)[span_5](end_span)[span_6](start_span)[span_6](end_span)[span_7](start_span)[span_7](end_span)[span_8](start_span)[span_8](end_span)[span_9](start_span)[span_9](end_span)[span_10](start_span)[span_10](end_span)[span_11](start_span)[span_11](end_span)[span_12](start_span)[span_12](end_span)[span_13](start_span)[span_13](end_span)[span_14](start_span)[span_14](end_span)[span_15](start_span)[span_15](end_span)[span_16](start_span)[span_16](end_span)
+- **Geohash Spatial Indexer:** Built Geohash encoding from scratch (latitude/longitude binary interleaving and standard Base-32 encoding), supported precision levels, computed the 8 surrounding neighbors with boundary handling, and indexed warehouses by geohash prefix for fast proximity lookups, verified with dummy data with accurate expected result.
 
 
 #### 👑 Team & Mentorship Credits
