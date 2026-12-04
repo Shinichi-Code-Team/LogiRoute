@@ -150,7 +150,7 @@ LogiRoute represents the team's primary production-grade Backend system built in
 
 ## 🛡️ Mentor Contributions & Quality Engineering ([Deema AL-Maqadma](https://github.com/Deema-AL-Maqadma))
 
-Key mentorship, architecture governance, automated quality engineering, and feature contributions by ([@Deema-AL-Maqadma])
+Key mentorship, architecture governance, automated quality engineering, and feature contributions by ([Deema AL-Maqadma](https://github.com/Deema-AL-Maqadma))
 
 - **CI/CD Pipeline & Automated Verification:** Configured GitHub Actions workflows so the project compiles, runs static analysis, and executes unit tests automatically before merging changes into branches, including configuring Ubuntu runner execution and making Gradle executable for CI builds.
 - **Static Code Analysis (Detekt):** Integrated Detekt static analysis to enforce code cleanliness and structural health, and calibrated configuration thresholds (such as `LongMethod`, `ReturnCount`, and loop jump rules) to fit project needs cleanly.
