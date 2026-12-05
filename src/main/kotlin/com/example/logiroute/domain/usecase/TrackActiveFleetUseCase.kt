@@ -3,7 +3,7 @@ package com.example.logiroute.domain.usecase
 import com.example.logiroute.domain.model.Vehicle
 import com.example.logiroute.domain.model.telemetry.DelayNotification
 import com.example.logiroute.domain.model.telemetry.VehicleTelemetry
-import com.example.logiroute.domain.service.TelemetryStreamingService
+import com.example.logiroute.domain.model.telemetry.TelemetryStreamingService
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map

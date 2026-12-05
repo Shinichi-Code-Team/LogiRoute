@@ -1,7 +1,8 @@
-package com.example.logiroute.domain.usecase
+package domain.usecase
 
 import com.example.logiroute.domain.model.CircuitBreakerState
 import com.example.logiroute.domain.model.exceptions.LogisticsException
+import com.example.logiroute.domain.usecase.CircuitBreakerUseCase
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Assertions.assertEquals

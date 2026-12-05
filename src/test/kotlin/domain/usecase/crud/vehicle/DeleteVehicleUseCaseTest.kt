@@ -1,7 +1,6 @@
-package domain.usecase.vehicle
+package domain.usecase.crud.vehicle
 
 import com.example.logiroute.domain.repository.VehicleRepository
-import com.example.logiroute.domain.util.crud.vehicle.DeleteVehicleUseCase
 import com.example.logiroute.domain.validation.ValidationResultMapper
 import com.example.logiroute.domain.validation.ValidationRules
 import io.mockk.coEvery

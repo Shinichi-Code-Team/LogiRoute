@@ -1,7 +1,8 @@
-package com.example.logiroute.domain.usecase
+package domain.usecase
 
 import com.example.logiroute.domain.model.command.LogisticsCommand
 import com.example.logiroute.domain.model.command.TreeCommandHistoryStore
+import com.example.logiroute.domain.usecase.ExecuteBranchingCommandUseCase
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test

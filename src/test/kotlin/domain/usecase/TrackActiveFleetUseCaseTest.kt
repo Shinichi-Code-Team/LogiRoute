@@ -3,7 +3,7 @@ package domain.usecase
 import com.example.logiroute.domain.model.Vehicle
 import com.example.logiroute.domain.model.Warehouse
 import com.example.logiroute.domain.model.telemetry.VehicleTelemetry
-import com.example.logiroute.domain.service.TelemetryStreamingService
+import com.example.logiroute.domain.model.telemetry.TelemetryStreamingService
 import com.example.logiroute.domain.usecase.TrackActiveFleetUseCase
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.asFlow

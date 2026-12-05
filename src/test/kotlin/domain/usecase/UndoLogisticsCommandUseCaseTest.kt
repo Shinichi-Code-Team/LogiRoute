@@ -1,7 +1,9 @@
-package com.example.logiroute.domain.usecase
+package domain.usecase
 
 import com.example.logiroute.domain.model.command.CommandHistoryStore
 import com.example.logiroute.domain.model.command.LogisticsCommand
+import com.example.logiroute.domain.usecase.ExecuteLogisticsCommandUseCase
+import com.example.logiroute.domain.usecase.UndoLogisticsCommandUseCase
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue

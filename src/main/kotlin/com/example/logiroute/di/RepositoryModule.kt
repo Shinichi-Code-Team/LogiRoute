@@ -9,7 +9,7 @@ import com.example.logiroute.domain.repository.RouteRepository
 import com.example.logiroute.domain.repository.VehicleRepository
 import com.example.logiroute.domain.repository.WarehouseRepository
 import com.example.logiroute.data.telemetry.SimulatedTelemetryStreamingService
-import com.example.logiroute.domain.service.TelemetryStreamingService
+import com.example.logiroute.domain.model.telemetry.TelemetryStreamingService
 
 import org.koin.core.module.dsl.bind
 import org.koin.core.module.dsl.singleOf
