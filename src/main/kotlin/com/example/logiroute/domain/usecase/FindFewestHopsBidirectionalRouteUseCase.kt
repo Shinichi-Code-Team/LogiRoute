@@ -3,6 +3,7 @@ package com.example.logiroute.domain.usecase
 import com.example.logiroute.domain.model.Warehouse
 import com.example.logiroute.domain.repository.RouteRepository
 import com.example.logiroute.domain.repository.WarehouseRepository
+import com.example.logiroute.domain.util.SearchState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 
@@ -77,6 +78,7 @@ class FindFewestHopsBidirectionalRouteUseCase(
             backwardParents = backwardState.parents
         )
     }
+
     private fun createSearchState(
         start: Warehouse
     ): SearchState {
@@ -212,10 +214,4 @@ class FindFewestHopsBidirectionalRouteUseCase(
             current = parents[current] ?: return emptyList()
         }
     }
-
-    private data class SearchState(
-        val queue: ArrayDeque<Warehouse>,
-        val distances: MutableMap<Warehouse, Int>,
-        val parents: MutableMap<Warehouse, Warehouse>
-    )
 }

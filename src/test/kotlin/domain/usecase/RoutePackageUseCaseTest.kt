@@ -43,35 +43,27 @@ class RoutePackageUseCaseTest {
 
     @Test
     fun `should throw IllegalArgumentException when package is not found`() = runTest {
-        // Given
         coEvery { packageRepository.getAllPackages() } returns emptyList()
 
-        // When & Then
-        assertFailsWith<LogisticsException.WarehouseNotFoundException> {
+        assertFailsWith<IllegalArgumentException> {
             useCase("PKG-999999", "WH-003")
         }
     }
-
     @Test
-    fun `should throw IllegalArgumentException when new destination warehouse is not found`() = runTest {
-        // Given
+    fun `should throw WarehouseNotFoundException when new destination warehouse is not found`() = runTest {
         coEvery { packageRepository.getAllPackages() } returns listOf(packageItem)
         coEvery { warehouseRepository.getAllWarehouses() } returns listOf(warehouseA, warehouseB)
 
-        // When & Then
         assertFailsWith<LogisticsException.WarehouseNotFoundException> {
             useCase("PKG-000001", "WH-999")
         }
     }
-
     @Test
     fun `should throw IllegalArgumentException when rerouting to same destination`() = runTest {
-        // Given
         coEvery { packageRepository.getAllPackages() } returns listOf(packageItem)
         coEvery { warehouseRepository.getAllWarehouses() } returns listOf(warehouseA, warehouseB)
 
-        // When & Then
-        assertFailsWith<LogisticsException.WarehouseNotFoundException> {
+        assertFailsWith<IllegalArgumentException> {
             useCase("PKG-000001", "WH-002")
         }
     }

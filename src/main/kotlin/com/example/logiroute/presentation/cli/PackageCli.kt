@@ -1,7 +1,7 @@
 package com.example.logiroute.presentation.cli
 
+import com.example.logiroute.domain.model.request.ClassifySectorRequest
 import com.example.logiroute.domain.usecase.ClassifyPackageSectorUseCase
-import com.example.logiroute.domain.usecase.ClassifySectorRequest
 
 class PackageCli(
     private val classifyPackageSectorUseCase: ClassifyPackageSectorUseCase

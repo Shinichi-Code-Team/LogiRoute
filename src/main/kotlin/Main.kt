@@ -3,7 +3,8 @@ import com.example.logiroute.di.repositoryModule
 import com.example.logiroute.di.useCaseModule
 import com.example.logiroute.di.validatorModule
 import com.example.logiroute.domain.cache.RoutePathCache
-import com.example.logiroute.domain.util.crud.warehouse.ReadWarehouseUseCase
+import com.example.logiroute.domain.model.Warehouse
+import com.example.logiroute.domain.usecase.SpatialWarehouseLookupUseCase
 import com.example.logiroute.presentation.cli.FleetCli
 import com.example.logiroute.presentation.cli.LastMileCli
 import com.example.logiroute.presentation.cli.LogiRouteCli

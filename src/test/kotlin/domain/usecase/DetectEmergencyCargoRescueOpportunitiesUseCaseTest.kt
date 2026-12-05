@@ -76,6 +76,7 @@ class DetectEmergencyCargoRescueOpportunitiesUseCaseTest {
         val standardPackage = Package("PKG-000002", 30.0, warehouseA, warehouseB, Priority.STANDARD)
         coEvery { warehouseRepository.getAllWarehouses() } returns listOf(warehouseA)
         coEvery { packageRepository.getAllPackages() } returns listOf(standardPackage)
+        coEvery { vehicleRepository.getAllVehicles() } returns emptyList()
 
         // When & Then
         assertThrows<LogisticsException.NoUrgentPackagesException> {
