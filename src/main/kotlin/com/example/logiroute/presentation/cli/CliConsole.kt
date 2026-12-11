@@ -15,6 +15,7 @@ internal suspend fun readFiniteCliDouble(prompt: String): Double? =
         ?.toDoubleOrNull()
         ?.takeIf { value -> value.isFinite() }
 
+@Suppress("TooGenericExceptionCaught")
 internal suspend fun safelyRunCliCommand(action: suspend () -> Unit) {
     try {
         action()

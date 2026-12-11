@@ -40,10 +40,8 @@ class RoutePackageUseCase(
         packageItem: Package,
         newDestinationId: String
     ) {
-        if (packageItem.destination.id == newDestinationId) {
-            throw IllegalArgumentException(
+        require (packageItem.destination.id != newDestinationId) {
                 "Package already destined to this warehouse"
-            )
         }
     }
 
@@ -53,10 +51,8 @@ class RoutePackageUseCase(
     ) {
         val removed = packageItem.origin.removePackage(packageItem)
 
-        if (!removed) {
-            throw IllegalStateException(
+        check (!removed) {
                 "Failed to remove package from origin warehouse"
-            )
         }
 
         val updatedPackage = createUpdatedPackage(

@@ -21,6 +21,7 @@ data class RetryCallbacks(
     val onGiveUp: (Int, Throwable, String) -> Unit = { _, _, _ -> }
 )
 
+@Suppress("TooGenericExceptionCaught")
 suspend fun <T> retryWithBackoff(
     policy: RetryPolicy = RetryPolicy(),
     callbacks: RetryCallbacks = RetryCallbacks(),

@@ -38,31 +38,40 @@ class CircuitBreakerUseCase(
         return currentStateRef.get()
     }
 
+    @Suppress("TooGenericExceptionCaught")
     suspend operator fun <T> invoke(action: suspend () -> T): T {
-        when (checkAndUpdateState()) {
-            CircuitBreakerState.OPEN -> {
-                throw LogisticsException.CallNotPermittedException("Circuit Breaker is OPEN. Fast failing request.")
-            }
-            CircuitBreakerState.HALF_OPEN -> {
-                if (!isProbeAllowed.compareAndSet(true, false)) {
-                    throw LogisticsException.CallNotPermittedException("Circuit Breaker is HALF_OPEN. Probe request already in progress.")
-                }
-            }
-            CircuitBreakerState.CLOSED -> Unit
-        }
+        ensureCallPermitted()
 
         return try {
             val result = action()
             handleSuccess()
             result
+        } catch (e: LogisticsException.CallNotPermittedException) {
+            throw e
         } catch (e: Throwable) {
-            if (e !is LogisticsException.CallNotPermittedException) {
-                handleFailure()
-            }
+            handleFailure()
             throw e
         }
     }
+    private fun ensureCallPermitted() {
+        when (checkAndUpdateState()) {
+            CircuitBreakerState.OPEN -> {
+                throw LogisticsException.CallNotPermittedException(
+                    "Circuit Breaker is OPEN. Fast failing request."
+                )
+            }
 
+            CircuitBreakerState.HALF_OPEN -> {
+                if (!isProbeAllowed.compareAndSet(true, false)) {
+                    throw LogisticsException.CallNotPermittedException(
+                        "Circuit Breaker is HALF_OPEN. Probe request already in progress."
+                    )
+                }
+            }
+
+            CircuitBreakerState.CLOSED -> Unit
+        }
+    }
     private fun handleSuccess() {
         val state = currentStateRef.get()
         if (state == CircuitBreakerState.HALF_OPEN) {
@@ -77,25 +86,40 @@ class CircuitBreakerUseCase(
 
     private fun handleFailure() {
         while (true) {
-            val state = currentStateRef.get()
-            when (state) {
+            when (currentStateRef.get()) {
                 CircuitBreakerState.CLOSED -> {
-                    val failures = failureCounter.incrementAndGet()
-                    if (failures >= maxFailures) {
-                        if (currentStateRef.compareAndSet(CircuitBreakerState.CLOSED, CircuitBreakerState.OPEN)) {
-                            lastStateChangeTimeMs.set(currentTimeProvider())
-                            break
-                        }
-                    } else break
+                    if (handleClosedStateFailure()) return
                 }
+
                 CircuitBreakerState.HALF_OPEN -> {
-                    if (currentStateRef.compareAndSet(CircuitBreakerState.HALF_OPEN, CircuitBreakerState.OPEN)) {
-                        lastStateChangeTimeMs.set(currentTimeProvider())
-                        break
-                    }
+                    if (transitionToOpen(CircuitBreakerState.HALF_OPEN)) return
                 }
-                CircuitBreakerState.OPEN -> break
+
+                CircuitBreakerState.OPEN -> return
             }
         }
+    }
+    private fun handleClosedStateFailure(): Boolean {
+        val failures = failureCounter.incrementAndGet()
+
+        if (failures < maxFailures) {
+            return true
+        }
+
+        return transitionToOpen(CircuitBreakerState.CLOSED)
+    }
+    private fun transitionToOpen(
+        expectedState: CircuitBreakerState
+    ): Boolean {
+        val transitioned = currentStateRef.compareAndSet(
+            expectedState,
+            CircuitBreakerState.OPEN
+        )
+
+        if (transitioned) {
+            lastStateChangeTimeMs.set(currentTimeProvider())
+        }
+
+        return transitioned
     }
 }

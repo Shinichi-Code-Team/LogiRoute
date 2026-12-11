@@ -51,7 +51,11 @@ private data class SupabaseSpecs(
 )
 private object SupabaseConfig {
     const val URL = "https://aynippbeuvtkejoixnap.supabase.co"
-    const val KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5bmlwcGJldXZ0a2Vqb2l4bmFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzODU2MTcsImV4cCI6MjEwNDk2MTYxN30.V62ol4avge2EGB2FM8aNah45t8Zrl2ZYNulaYCFXJsM"
+    const val KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9" +
+            ".eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImF5bmlwcGJldXZ0" +
+            "a2Vqb2l4bmFwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODkzODU2MTc" +
+            "sImV4cCI6MjEwNDk2MTYxN30.V62ol4avge2EGB2FM8aNah45t8Zrl2" +
+            "ZYNulaYCFXJsM"
 }
 private fun setupSupabaseSpecs(): SupabaseSpecs =
     SupabaseSpecs(

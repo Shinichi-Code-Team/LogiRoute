@@ -44,6 +44,7 @@ class FleetCli(
         println("0. Back to main menu")
     }
 
+    @Suppress("TooGenericExceptionCaught")
     private suspend fun startTelemetryStreaming(
         scope: CoroutineScope,
         currentJob: Job?

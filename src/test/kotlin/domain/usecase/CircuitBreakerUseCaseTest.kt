@@ -5,11 +5,13 @@ import com.example.logiroute.domain.model.exceptions.LogisticsException
 import com.example.logiroute.domain.usecase.CircuitBreakerUseCase
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+
+private class SimulatedOperationException(
+    message: String
+) : RuntimeException(message)
 
 class CircuitBreakerUseCaseTest {
 
@@ -66,7 +68,7 @@ class CircuitBreakerUseCaseTest {
     fun `should reset failure counter when request succeeds in CLOSED state`() = runTest {
         // Given
         repeat(3) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
 
         // When
@@ -80,7 +82,7 @@ class CircuitBreakerUseCaseTest {
     fun `should remain in CLOSED state when failures are below threshold`() = runTest {
         // Given & When
         repeat(4) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
 
         // Then
@@ -91,7 +93,7 @@ class CircuitBreakerUseCaseTest {
     fun `should transition to OPEN state when failures reach threshold`() = runTest {
         // Given & When
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
 
         // Then
@@ -102,7 +104,7 @@ class CircuitBreakerUseCaseTest {
     fun `should count 5 failures when threshold is reached`() = runTest {
         // Given & When
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
 
         // Then
@@ -113,13 +115,13 @@ class CircuitBreakerUseCaseTest {
     fun `should throw CallNotPermittedException when executing request in OPEN state`() = runTest {
         // Given
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
 
         // When & Then
         assertThrows(LogisticsException.CallNotPermittedException::class.java) {
             runBlocking {
-                circuitBreaker { "Data" }
+                circuitBreaker {  "Data" }
             }
         }
     }
@@ -128,17 +130,15 @@ class CircuitBreakerUseCaseTest {
     fun `should not execute action when state is OPEN`() = runTest {
         // Given
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
         var actionExecuted = false
 
         // When
         runCatching {
-            runBlocking {
-                circuitBreaker {
-                    actionExecuted = true
-                    "Data"
-                }
+            circuitBreaker {
+                actionExecuted = true
+                "Data"
             }
         }
 
@@ -150,7 +150,7 @@ class CircuitBreakerUseCaseTest {
     fun `should remain in OPEN state before cool down period elapses`() = runTest {
         // Given
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
 
         // When
@@ -164,7 +164,7 @@ class CircuitBreakerUseCaseTest {
     fun `should transition to CLOSED state when probe succeeds after cool down`() = runTest {
         // Given
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
         simulatedTimeMs += 5000L
 
@@ -179,7 +179,7 @@ class CircuitBreakerUseCaseTest {
     fun `should reset failures to zero when probe succeeds after cool down`() = runTest {
         // Given
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure")} }
         }
         simulatedTimeMs += 5000L
 
@@ -194,7 +194,7 @@ class CircuitBreakerUseCaseTest {
     fun `should return probe result when probe succeeds after cool down`() = runTest {
         // Given
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
         simulatedTimeMs += 5000L
 
@@ -209,15 +209,13 @@ class CircuitBreakerUseCaseTest {
     fun `should return to OPEN state if probe request fails in HALF_OPEN state`() = runTest {
         // Given
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure") } }
         }
         simulatedTimeMs += 5000L
 
         // When
         runCatching {
-            runBlocking {
-                circuitBreaker { throw RuntimeException("Probe Failed") }
-            }
+            circuitBreaker { throw SimulatedOperationException("Failure") }
         }
 
         // Then
@@ -228,15 +226,13 @@ class CircuitBreakerUseCaseTest {
     fun `should not increment failures when CallNotPermittedException is thrown`() = runTest {
         // Given
         repeat(5) {
-            runCatching { circuitBreaker { throw RuntimeException("Network Error") } }
+            runCatching { circuitBreaker { throw SimulatedOperationException("Failure")} }
         }
         val failuresCountBefore = circuitBreaker.currentFailures
 
         // When
         runCatching {
-            runBlocking {
-                circuitBreaker { "Data" }
-            }
+            circuitBreaker { "Data" }
         }
 
         // Then

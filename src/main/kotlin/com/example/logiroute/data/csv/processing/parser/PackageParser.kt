@@ -19,7 +19,7 @@ fun parsePackages(lines: List<String>): List<PackageRaw> {
 
         val columns = extractCleanColumns(line)
 
-        if (!isValidPackageRaw(columns, expectedColumnCount, line)) {
+        if (!line.isValidPackageRaw(columns, expectedColumnCount)) {
             continue
         }
         packages.add(
@@ -35,10 +35,9 @@ fun parsePackages(lines: List<String>): List<PackageRaw> {
     return packages
 }
 
-private fun isValidPackageRaw(
+private fun String.isValidPackageRaw(
     columns: List<String>,
-    expectedColumnCount: Int,
-    originalLine: String
+    expectedColumnCount: Int
 ): Boolean {
     if (!hasExpectedColumnCount(columns, expectedColumnCount)) {
         return false

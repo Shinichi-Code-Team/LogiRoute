@@ -11,10 +11,6 @@ import com.example.logiroute.domain.model.command.TreeCommandHistoryStore
 import com.example.logiroute.domain.pricingPackage.basepricing.EcoStrategy
 import com.example.logiroute.domain.pricingPackage.basepricing.RoutePricingEngine
 import com.example.logiroute.domain.usecase.*
-import com.example.logiroute.domain.usecase.crud.`package`.*
-import com.example.logiroute.domain.usecase.crud.route.*
-import com.example.logiroute.domain.usecase.crud.vehicle.*
-import com.example.logiroute.domain.usecase.crud.warehouse.*
 import com.example.logiroute.domain.util.crud.`package`.CreatePackageUseCase
 import com.example.logiroute.domain.util.crud.`package`.DeletePackageUseCase
 import com.example.logiroute.domain.util.crud.`package`.ReadPackageUseCase

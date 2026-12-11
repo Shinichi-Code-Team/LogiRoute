@@ -20,7 +20,7 @@ fun parseRoutes(lines: List<String>): List<RouteRaw> {
 
         val columns = extractCleanColumns(line)
 
-        if (!isValidRouteRaw(columns, expectedColumnCount, line)) {
+        if (!isValidRouteRaw(columns, expectedColumnCount)) {
             continue
         }
 
@@ -39,8 +39,7 @@ fun parseRoutes(lines: List<String>): List<RouteRaw> {
 
 private fun isValidRouteRaw(
     columns: List<String>,
-    expectedColumnCount: Int,
-    originalLine: String
+    expectedColumnCount: Int
 ): Boolean {
     if (!hasExpectedColumnCount(columns, expectedColumnCount)) {
         return false

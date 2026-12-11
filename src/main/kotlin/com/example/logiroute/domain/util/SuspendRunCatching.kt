@@ -1,8 +1,8 @@
-
 package com.example.logiroute.domain.util
 
 import kotlinx.coroutines.CancellationException
 
+@Suppress("TooGenericExceptionCaught")
 suspend fun <T> suspendRunCatching(
     block: suspend () -> T
 ): Result<T> {

@@ -19,7 +19,7 @@ fun parseFleets(lines: List<String>): List<FleetRaw> {
 
         val columns = extractCleanColumns(line)
 
-        if (!isValidFleetRaw(columns, expectedColumnCount, line)) {
+        if (!line.isValidFleetRaw(columns, expectedColumnCount)) {
             continue
         }
 
@@ -35,10 +35,9 @@ fun parseFleets(lines: List<String>): List<FleetRaw> {
     return fleetList
 }
 
-private fun isValidFleetRaw(
+private fun String.isValidFleetRaw(
     columns: List<String>,
-    expectedColumnCount: Int,
-    originalLine: String
+    expectedColumnCount: Int
 ): Boolean {
     if (!hasExpectedColumnCount(columns, expectedColumnCount)) {
         return false
