@@ -1,8 +1,8 @@
 package com.example.logiroute.domain.usecase
 
 import com.example.logiroute.domain.model.result.TreePerformanceReport
-import com.example.logiroute.domain.util.BinarySearchTree
 import com.example.logiroute.domain.util.BalancedBinarySearchTree
+import com.example.logiroute.domain.util.BinarySearchTree
 
 class AnalyzeTreePerformanceUseCase {
     private companion object {
@@ -10,6 +10,7 @@ class AnalyzeTreePerformanceUseCase {
         const val SAMPLE_QUARTER_DIVISOR = 4
         const val SAMPLE_HALF_DIVISOR = 2
         const val SAMPLE_THREE_QUARTERS_MULTIPLIER = 3
+        const val PACKAGE_ID_DIGITS = 6
     }
 
     operator fun invoke(): TreePerformanceReport {
@@ -42,10 +43,9 @@ class AnalyzeTreePerformanceUseCase {
 
     private fun generateSequentialPackageIds(): List<String> {
         return (1..TOTAL_PACKAGE_IDS).map { index ->
-            "PKG-" + index.toString().padStart(6, '0')
+            "PKG-" + index.toString().padStart(PACKAGE_ID_DIGITS, '0')
         }
     }
-
     private fun sampleAcrossRange(ids: List<String>): List<String> {
         val sampleIndices = listOf(
             0,

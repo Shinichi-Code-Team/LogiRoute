@@ -88,9 +88,9 @@ class OptimizeCargoByWeightUseCase {
 
     private fun priorityScore(priority: Priority): Int =
         when (priority) {
-            Priority.LOW -> 1
-            Priority.STANDARD -> 2
-            Priority.URGENT -> 3
+            Priority.LOW -> LOW_PRIORITY_SCORE
+            Priority.STANDARD -> STANDARD_PRIORITY_SCORE
+            Priority.URGENT -> URGENT_PRIORITY_SCORE
         }
 
     private fun toUnits(
@@ -112,5 +112,8 @@ class OptimizeCargoByWeightUseCase {
 
     private companion object {
         const val UNITS_PER_UNIT = 1_000
+        const val LOW_PRIORITY_SCORE = 1
+        const val STANDARD_PRIORITY_SCORE = 2
+        const val URGENT_PRIORITY_SCORE = 3
     }
 }

@@ -13,6 +13,11 @@ import com.example.logiroute.presentation.cli.RouteCli
 import org.koin.core.context.startKoin
 import org.koin.core.context.stopKoin
 
+private const val DEMO_QUERY_LATITUDE = 31.5017
+private const val DEMO_QUERY_LONGITUDE = 34.4668
+private const val DEMO_LOW_GEOHASH_PRECISION = 5
+private const val DEMO_HIGH_GEOHASH_PRECISION = 7
+
 suspend fun main() {
     val koin = startKoin {
         modules(
@@ -51,9 +56,13 @@ suspend fun main() {
 private fun runGeohashDemo() {
     val spatialLookupUseCase = SpatialWarehouseLookupUseCase()
     val sampleWarehouses = createSampleWarehouses()
-    val queryLatitude = 31.5017
-    val queryLongitude = 34.4668
-    val precisionsToTest = listOf(5, 7)
+    val queryLatitude = DEMO_QUERY_LATITUDE
+    val queryLongitude = DEMO_QUERY_LONGITUDE
+
+    val precisionsToTest = listOf(
+        DEMO_LOW_GEOHASH_PRECISION,
+        DEMO_HIGH_GEOHASH_PRECISION
+    )
 
     for (precision in precisionsToTest) {
         val lookupResult = spatialLookupUseCase(

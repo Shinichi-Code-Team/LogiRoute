@@ -6,8 +6,11 @@ import com.example.logiroute.domain.model.Vehicle
 
 class AssignPackagesToVehiclesUseCase {
     internal companion object {
-         const val VEHICLE_RING_SIZE = 100
-         val VEHICLE_RING_POSITIONS = listOf(15, 40, 65, 90)
+        const val VEHICLE_RING_SIZE =
+            VehicleAssignmentRingConfig.SIZE
+
+        val VEHICLE_RING_POSITIONS =
+            VehicleAssignmentRingConfig.POSITIONS
     }
     operator fun invoke(
         packages: List<Package>,
@@ -39,6 +42,18 @@ class AssignPackagesToVehiclesUseCase {
     }
 }
 internal object VehicleAssignmentRingConfig {
+
     const val SIZE = 100
-    val POSITIONS = listOf(15, 40, 65, 90)
+
+    private const val FIRST_VEHICLE_SLOT = 15
+    private const val SECOND_VEHICLE_SLOT = 40
+    private const val THIRD_VEHICLE_SLOT = 65
+    private const val FOURTH_VEHICLE_SLOT = 90
+
+    val POSITIONS = listOf(
+        FIRST_VEHICLE_SLOT,
+        SECOND_VEHICLE_SLOT,
+        THIRD_VEHICLE_SLOT,
+        FOURTH_VEHICLE_SLOT
+    )
 }

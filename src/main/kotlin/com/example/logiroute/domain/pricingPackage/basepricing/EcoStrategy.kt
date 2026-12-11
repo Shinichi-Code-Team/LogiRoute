@@ -8,18 +8,26 @@ class EcoStrategy : DispatchStrategy {
         weight: Double,
         distanceKm: Double
     ): Double {
-        val weightRate = 0.8
-        val distanceRate = 0.5
-
-        return (weight * weightRate) +
-                (distanceKm * distanceRate)
+        return (weight * WEIGHT_RATE) +
+                (distanceKm * DISTANCE_RATE)
     }
 
-    override fun getPriorityMultiplier(priority: Priority): Double {
+    override fun getPriorityMultiplier(
+        priority: Priority
+    ): Double {
         return when (priority) {
-            Priority.URGENT -> 1.5
-            Priority.STANDARD -> 1.0
-            Priority.LOW -> 0.8
+            Priority.URGENT -> URGENT_MULTIPLIER
+            Priority.STANDARD -> STANDARD_MULTIPLIER
+            Priority.LOW -> LOW_MULTIPLIER
         }
+    }
+
+    private companion object {
+        const val WEIGHT_RATE = 0.8
+        const val DISTANCE_RATE = 0.5
+
+        const val URGENT_MULTIPLIER = 1.5
+        const val STANDARD_MULTIPLIER = 1.0
+        const val LOW_MULTIPLIER = 0.8
     }
 }

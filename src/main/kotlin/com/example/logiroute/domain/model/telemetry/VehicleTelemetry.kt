@@ -9,10 +9,31 @@ data class VehicleTelemetry(
     val sequence: Long
 ) {
     init {
-        require(latitude.isFinite() && latitude in -90.0..90.0)
-        require(longitude.isFinite() && longitude in -180.0..180.0)
+        require(
+            latitude.isFinite() &&
+                    latitude in MIN_LATITUDE..MAX_LATITUDE
+        )
+
+        require(
+            longitude.isFinite() &&
+                    longitude in MIN_LONGITUDE..MAX_LONGITUDE
+        )
+
         require(speedKph.isFinite() && speedKph >= 0.0)
-        require(fuelPercent.isFinite() && fuelPercent in 0.0..100.0)
+
+        require(
+            fuelPercent.isFinite() &&
+                    fuelPercent in 0.0..MAX_FUEL_PERCENT
+        )
+
         require(sequence >= 0L)
+    }
+
+    private companion object {
+        const val MIN_LATITUDE = -90.0
+        const val MAX_LATITUDE = 90.0
+        const val MIN_LONGITUDE = -180.0
+        const val MAX_LONGITUDE = 180.0
+        const val MAX_FUEL_PERCENT = 100.0
     }
 }
