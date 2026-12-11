@@ -1,6 +1,6 @@
 package com.example.logiroute.data.repository
 
-import com.example.logiroute.data.remote.datasource.vehicle.RemoteVehicleDataSource
+import com.example.logiroute.data.remote.datasource.RemoteVehicleDataSource
 import com.example.logiroute.data.remote.mapper.VehicleDtoMapper
 import com.example.logiroute.domain.model.Vehicle
 import com.example.logiroute.domain.model.request.UpdateVehicleInput
