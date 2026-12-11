@@ -68,7 +68,7 @@ class LastMileCli(
         collectedStops: List<LastMileWaypoint> = emptyList()
     ): List<LastMileWaypoint>? =
         when {
-            stopNumber > 15 -> collectedStops
+            stopNumber > REQUIRED_DELIVERY_STOPS -> collectedStops
             else -> readDeliveryStop(stopNumber)?.let { stop ->
                 readDeliveryStops(stopNumber + 1, collectedStops + stop)
             }
@@ -76,14 +76,14 @@ class LastMileCli(
 
     private suspend fun readDeliveryStop(stopNumber: Int): LastMileWaypoint? {
         val latitude = readFiniteCliDouble("Stop $stopNumber latitude:")
-            ?.takeIf { value -> value in -90.0..90.0 }
+            ?.takeIf { value -> value in MIN_LATITUDE..MAX_LATITUDE}
             ?: run {
                 println("Latitude must be between -90 and 90.")
                 return null
             }
 
         val longitude = readFiniteCliDouble("Stop $stopNumber longitude:")
-            ?.takeIf { value -> value in -180.0..180.0 }
+            ?.takeIf { value -> value in MIN_LONGITUDE..MAX_LONGITUDE}
             ?: run {
                 println("Longitude must be between -180 and 180.")
                 return null
@@ -94,5 +94,13 @@ class LastMileCli(
             latitude = latitude,
             longitude = longitude
         )
+    }
+    private companion object {
+        const val REQUIRED_DELIVERY_STOPS = 15
+
+        const val MIN_LATITUDE = -90.0
+        const val MAX_LATITUDE = 90.0
+        const val MIN_LONGITUDE = -180.0
+        const val MAX_LONGITUDE = 180.0
     }
 }

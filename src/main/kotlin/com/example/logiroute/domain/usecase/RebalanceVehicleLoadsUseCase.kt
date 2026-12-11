@@ -7,7 +7,8 @@ import com.example.logiroute.domain.model.result.VehicleAssignment
 
 class RebalanceVehicleLoadsUseCase {
     private companion object {
-        private const val LOW_UTILIZATION_THRESHOLD = 40.0
+        const val LOW_UTILIZATION_THRESHOLD = 40.0
+        const val PERCENTAGE_MULTIPLIER = 100.0
     }
     operator fun invoke(
         assignments: List<VehicleAssignment>
@@ -28,7 +29,7 @@ class RebalanceVehicleLoadsUseCase {
 
     private fun calculateUtilization(assignment: VehicleAssignment): Double {
         val projectedLoad = assignment.vehicle.maxCapacityKg - assignment.remainingCapacityKg
-        return (projectedLoad / assignment.vehicle.maxCapacityKg) * 100
+        return (projectedLoad / assignment.vehicle.maxCapacityKg) * PERCENTAGE_MULTIPLIER
     }
 
     private fun rebalanceLowUtilizationVehicles(

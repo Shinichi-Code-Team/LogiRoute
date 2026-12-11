@@ -3,11 +3,7 @@ package com.example.logiroute.domain.usecase
 import com.example.logiroute.domain.model.LastMileWaypoint
 import com.example.logiroute.domain.model.request.OptimizeLastMileRouteRequest
 import com.example.logiroute.domain.model.result.LastMileRouteOptimizationResult
-import kotlin.math.PI
-import kotlin.math.asin
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlin.math.*
 
 class OptimizeLastMileRouteUseCase {
 
@@ -116,11 +112,12 @@ class OptimizeLastMileRouteUseCase {
     }
 
     private fun Double.toRadians(): Double =
-        this * PI / 180.0
+        this * PI / DEGREES_PER_HALF_TURN
 
     private companion object {
         const val REQUIRED_DELIVERY_STOPS = 15
         const val EARTH_RADIUS_KM = 6371.0088
         const val IMPROVEMENT_EPSILON_KM = 0.000000001
+        const val DEGREES_PER_HALF_TURN = 180.0
     }
 }

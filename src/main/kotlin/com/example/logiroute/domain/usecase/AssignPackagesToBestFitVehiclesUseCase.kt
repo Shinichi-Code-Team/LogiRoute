@@ -2,8 +2,8 @@ package com.example.logiroute.domain.usecase
 
 import com.example.logiroute.domain.model.Package
 import com.example.logiroute.domain.model.Vehicle
-import com.example.logiroute.domain.model.result.VehicleAssignment
 import com.example.logiroute.domain.model.exceptions.LogisticsException
+import com.example.logiroute.domain.model.result.VehicleAssignment
 
 
 class AssignPackagesToBestFitVehiclesUseCase(
@@ -13,6 +13,7 @@ class AssignPackagesToBestFitVehiclesUseCase(
     private companion object {
     const val MIN_ACCEPTABLE_UTILIZATION = 70.0
     const val MIN_COST_SAVING_RATIO = 0.25
+    const val PERCENTAGE_MULTIPLIER = 100.0
 }
 
     operator fun invoke(
@@ -156,10 +157,8 @@ class AssignPackagesToBestFitVehiclesUseCase(
             currentPlannedLoad +
                     packageItem.weight
 
-        return (
-                projectedLoad /
-                        vehicle.maxCapacityKg
-                ) * 100
+        return (projectedLoad / vehicle.maxCapacityKg) *
+                PERCENTAGE_MULTIPLIER
     }
 
     private fun buildAssignments(

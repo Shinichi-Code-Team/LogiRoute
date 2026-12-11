@@ -3,17 +3,14 @@ package data.remote.retry
 import com.example.logiroute.data.remote.retry.RetryCallbacks
 import com.example.logiroute.data.remote.retry.RetryPolicy
 import com.example.logiroute.data.remote.retry.retryWithBackoff
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.*
 import kotlinx.coroutines.test.runTest
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
+@Suppress("TooGenericExceptionCaught")
 class RetryWithBackoffTest {
 
     @Test
@@ -50,8 +47,8 @@ class RetryWithBackoffTest {
         ) {
             attempts++
 
-            if (attempts < 3) {
-                throw IllegalStateException("Temporary failure")
+            check(attempts >= 3) {
+                "Temporary failure"
             }
 
             "success"
@@ -78,7 +75,7 @@ class RetryWithBackoffTest {
             )
         ) {
             attempts++
-            throw IllegalStateException("Failure")
+            error("Failure")
         }
 
         assertTrue(result.isFailure)

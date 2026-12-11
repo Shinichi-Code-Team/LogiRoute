@@ -25,7 +25,7 @@ fun parseWarehouses(lines: List<String>): List<WarehouseRaw> {
 
         val columns = extractCleanColumns(line)
 
-        if (!isValidWarehouseRaw(columns, expectedColumnCount, line)) {
+        if (!isValidWarehouseRaw(columns, expectedColumnCount)) {
             continue
         }
 
@@ -52,8 +52,7 @@ fun parseWarehouses(lines: List<String>): List<WarehouseRaw> {
 
 private fun isValidWarehouseRaw(
     columns: List<String>,
-    expectedColumnCount: Int,
-    originalLine: String
+    expectedColumnCount: Int
 ): Boolean {
     if (!hasExpectedColumnCount(columns, expectedColumnCount)) {
         return false

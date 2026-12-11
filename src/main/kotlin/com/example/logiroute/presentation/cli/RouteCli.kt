@@ -81,7 +81,7 @@ class RouteCli(
         val coldCacheStats = routePathCache.statistics()
         val coldSearchStats = findOptimalPathUseCase.metricsSnapshot()
 
-        val repetitions = 1_000
+        val repetitions = BENCHMARK_REPETITIONS
         val warmTimer = TimeSource.Monotonic.markNow()
         repeat(repetitions) {
             findOptimalPathUseCase(origin, destination)
@@ -99,13 +99,13 @@ class RouteCli(
             (coldDijkstraNanos * repetitions - warmElapsedNanos).coerceAtLeast(0L)
 
         println("LRU route cache benchmark")
-        println("Cold lookup: ${coldElapsedNanos / 1_000_000} ms")
+        println("Cold lookup: ${coldElapsedNanos / NANOS_PER_MILLISECOND} ms")
         println("Cold lookup Dijkstra runs: ${coldSearchStats.executions - initialSearchStats.executions}")
         println("Repeated lookups: $repetitions")
         println("Cache hits: $cacheHits")
         println("Dijkstra runs during repeated lookups: $repeatedDijkstraRuns")
-        println("Repeated lookup elapsed: ${warmElapsedNanos / 1_000_000} ms")
-        println("Estimated Dijkstra time saved: ${estimatedSavedNanos / 1_000_000} ms")
+        println("Repeated lookup elapsed: ${warmElapsedNanos / NANOS_PER_MILLISECOND} ms")
+        println("Estimated Dijkstra time saved: ${estimatedSavedNanos /  NANOS_PER_MILLISECOND} ms")
         println("Cold lookup cache misses: ${coldCacheStats.misses - initialCacheStats.misses}")
     }
 
@@ -135,8 +135,7 @@ class RouteCli(
             while (isActive) {
                 print("\r$message ${frames[frameIndex % frames.size]}")
                 frameIndex += 1
-                delay(120L)
-            }
+                delay(LOADING_FRAME_DELAY_MS)            }
         }
 
         val result = try {
@@ -149,5 +148,10 @@ class RouteCli(
         }
         println("$message completed.")
         result
+    }
+    private companion object {
+        const val BENCHMARK_REPETITIONS = 1_000
+        const val NANOS_PER_MILLISECOND = 1_000_000L
+        const val LOADING_FRAME_DELAY_MS = 120L
     }
 }

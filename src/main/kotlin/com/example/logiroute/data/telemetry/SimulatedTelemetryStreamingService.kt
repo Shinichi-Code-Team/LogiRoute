@@ -46,16 +46,21 @@ class SimulatedTelemetryStreamingService(
         vehicle: Vehicle,
         sequence: Long
     ): VehicleTelemetry {
-        val vehicleOffset = Math.floorMod(vehicle.id.hashCode(), 100)
-        val phase = (sequence + vehicleOffset).toDouble() / 10.0
+        val vehicleOffset = Math.floorMod(
+            vehicle.id.hashCode(),
+            VEHICLE_OFFSET_MODULUS
+        )
+
+        val phase =
+            (sequence + vehicleOffset).toDouble() / PHASE_DIVISOR
 
         val latitude = (
                 vehicle.currentHub.latitude + sin(phase) * GPS_OFFSET
-                ).coerceIn(-90.0, 90.0)
+                ).coerceIn(MIN_LATITUDE, MAX_LATITUDE)
 
         val longitude = (
                 vehicle.currentHub.longitude + cos(phase) * GPS_OFFSET
-                ).coerceIn(-180.0, 180.0)
+                ).coerceIn(MIN_LONGITUDE, MAX_LONGITUDE)
 
         val speedKph = (
                 (vehicleOffset.toLong() + sequence * SPEED_STEP) % MAX_SPEED
@@ -64,7 +69,7 @@ class SimulatedTelemetryStreamingService(
         val fuelPercent = (
                 INITIAL_FUEL_PERCENT -
                         sequence.toDouble() * FUEL_DECREASE_PER_UPDATE -
-                        vehicleOffset % 10
+                        vehicleOffset % FUEL_OFFSET_MODULUS
                 ).coerceAtLeast(0.0)
 
         return VehicleTelemetry(
@@ -84,5 +89,13 @@ class SimulatedTelemetryStreamingService(
         const val MAX_SPEED = 81L
         const val INITIAL_FUEL_PERCENT = 100.0
         const val FUEL_DECREASE_PER_UPDATE = 0.1
-    }
-}
+
+        const val VEHICLE_OFFSET_MODULUS = 100
+        const val PHASE_DIVISOR = 10.0
+        const val FUEL_OFFSET_MODULUS = 10
+
+        const val MIN_LATITUDE = -90.0
+        const val MAX_LATITUDE = 90.0
+        const val MIN_LONGITUDE = -180.0
+        const val MAX_LONGITUDE = 180.0
+    }}

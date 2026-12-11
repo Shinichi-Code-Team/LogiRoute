@@ -123,7 +123,7 @@ class ValidationRules {
                 )
             }
 
-            value !in -90.0..90.0 -> {
+            value !in MIN_LATITUDE..MAX_LATITUDE -> {
                 ValidationError(
                     field = ValidationField.LATITUDE,
                     reason = ValidationReason.OUT_OF_RANGE
@@ -145,7 +145,7 @@ class ValidationRules {
                 )
             }
 
-            value !in -180.0..180.0 -> {
+            value !in MIN_LONGITUDE..MAX_LONGITUDE -> {
                 ValidationError(
                     field = ValidationField.LONGITUDE,
                     reason = ValidationReason.OUT_OF_RANGE
@@ -178,5 +178,11 @@ class ValidationRules {
 
             else -> null
         }
+    }
+    private companion object {
+        const val MIN_LATITUDE = -90.0
+        const val MAX_LATITUDE = 90.0
+        const val MIN_LONGITUDE = -180.0
+        const val MAX_LONGITUDE = 180.0
     }
 }

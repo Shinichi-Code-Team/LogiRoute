@@ -34,8 +34,10 @@ class PackageCli(
             return
         }
 
-        if (latitude !in -90.0..90.0 || longitude !in -180.0..180.0) {
-            println("Latitude or longitude is outside its valid range.")
+        if (
+            latitude !in MIN_LATITUDE..MAX_LATITUDE ||
+            longitude !in MIN_LONGITUDE..MAX_LONGITUDE
+        ) {            println("Latitude or longitude is outside its valid range.")
             return
         }
 
@@ -49,5 +51,11 @@ class PackageCli(
             onSuccess = { sector -> println("Predicted delivery sector: $sector") },
             onFailure = { error -> println("Package classification failed: ${error.message}") }
         )
+    }
+    private companion object {
+        const val MIN_LATITUDE = -90.0
+        const val MAX_LATITUDE = 90.0
+        const val MIN_LONGITUDE = -180.0
+        const val MAX_LONGITUDE = 180.0
     }
 }

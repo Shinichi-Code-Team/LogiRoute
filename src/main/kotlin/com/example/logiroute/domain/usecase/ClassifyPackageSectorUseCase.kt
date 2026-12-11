@@ -18,10 +18,9 @@ class ClassifyPackageSectorUseCase(
     ): Result<String> = suspendRunCatching {
         val historicalPackages = packageRepository.getAllPackages()
 
-        if (historicalPackages.size < k) {
-            throw IllegalArgumentException(
-                "KNN classification requires at least $k historical records, but found ${historicalPackages.size}."
-            )
+        require (historicalPackages.size >= k) {
+                "KNN classification requires at least $k " +
+                 "historical records, but found ${historicalPackages.size}."
         }
 
         val bounds = calculateFeatureBounds(request, historicalPackages)

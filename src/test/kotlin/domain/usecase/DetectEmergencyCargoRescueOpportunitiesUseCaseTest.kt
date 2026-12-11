@@ -43,7 +43,8 @@ class DetectEmergencyCargoRescueOpportunitiesUseCaseTest {
         coEvery { warehouseRepository.getAllWarehouses() } returns listOf(warehouseA, warehouseB)
         coEvery { packageRepository.getAllPackages() } returns listOf(urgentPackage)
         coEvery { vehicleRepository.getAllVehicles() } returns listOf(vehicle)
-        coEvery { findOptimalPathUseCase(source = warehouseA, destination = warehouseB) } returns listOf(warehouseA, warehouseB)
+        coEvery { findOptimalPathUseCase(source = warehouseA, destination = warehouseB) } returns
+                listOf(warehouseA, warehouseB)
 
         // When
         val opportunities = useCase(request)
