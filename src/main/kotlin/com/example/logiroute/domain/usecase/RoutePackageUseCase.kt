@@ -41,6 +41,8 @@ class RoutePackageUseCase(
     ) {
         require(packageItem.destination.id != newDestinationId) {
             "Package already destined to this warehouse"
+        require (packageItem.destination.id != newDestinationId) {
+                "Package already destined to this warehouse"
         }
     }
     private fun transferPackageToNewDestination(
@@ -51,6 +53,8 @@ class RoutePackageUseCase(
 
         check(removed) {
             "Failed to remove package from origin warehouse"
+        check (!removed) {
+                "Failed to remove package from origin warehouse"
         }
 
         val updatedPackage = createUpdatedPackage(
