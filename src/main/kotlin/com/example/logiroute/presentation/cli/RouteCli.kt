@@ -72,11 +72,6 @@ class RouteCli(
         val repetitions = BENCHMARK_REPETITIONS
         val warmElapsedNanos =
             measureRepeatedLookups(origin, destination, repetitions)
-        val warmTimer = TimeSource.Monotonic.markNow()
-        repeat(repetitions) {
-            findOptimalPathUseCase(origin, destination)
-        }
-        val warmElapsedNanos = warmTimer.elapsedNow().inWholeNanoseconds
         val finalCacheStats = routePathCache.statistics()
         val finalSearchStats = findOptimalPathUseCase.metricsSnapshot()
 
@@ -139,7 +134,6 @@ class RouteCli(
                 frameIndex += 1
                 delay(LOADING_FRAME_DELAY_MS)
             }
-                delay(LOADING_FRAME_DELAY_MS)            }
         }
 
         val result = try {
