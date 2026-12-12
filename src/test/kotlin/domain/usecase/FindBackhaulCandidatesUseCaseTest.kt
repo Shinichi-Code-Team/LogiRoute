@@ -31,30 +31,13 @@ class FindBackhaulCandidatesUseCaseTest {
             origin = currentHub,
             destination = returnDestination
         )
-        val packageTooHeavy = packageItem(
-            id = "PKG-234567",
-            weight = 80.0,
-            origin = currentHub,
-            destination = returnDestination
-        )
-        val destinationNotOnPath = packageItem(
-            id = "PKG-345678",
-            weight = 20.0,
-            origin = currentHub,
-            destination = destinationOutsidePath
-        )
-        val wrongOrigin = packageItem(
-            id = "PKG-456789",
-            weight = 20.0,
-            origin = differentOrigin,
-            destination = returnDestination
-        )
 
-        coEvery { packageRepository.getAllPackages() } returns listOf(
-            suitablePackage,
-            packageTooHeavy,
-            destinationNotOnPath,
-            wrongOrigin
+        coEvery { packageRepository.getAllPackages() } returns
+                listOf(suitablePackage) + unsuitablePackages(
+            currentHub,
+            returnDestination,
+            destinationOutsidePath,
+            differentOrigin
         )
 
         val vehicle = Vehicle(
@@ -63,13 +46,51 @@ class FindBackhaulCandidatesUseCaseTest {
             costPerKm = 2.0,
             currentHub = currentHub
         )
+
         val result = useCase(
             vehicle = vehicle,
             currentHub = currentHub,
             returnPath = listOf(currentHub, returnDestination)
         )
+
         assertEquals(listOf(suitablePackage), result)
-        coVerify(exactly = 1) { packageRepository.getAllPackages() }
+        coVerify(exactly = 1) {
+            packageRepository.getAllPackages()
+        }
+    }
+
+    private fun unsuitablePackages(
+        currentHub: Warehouse,
+        returnDestination: Warehouse,
+        destinationOutsidePath: Warehouse,
+        differentOrigin: Warehouse
+    ): List<Package> {
+        val packageTooHeavy = packageItem(
+            id = "PKG-234567",
+            weight = 80.0,
+            origin = currentHub,
+            destination = returnDestination
+        )
+
+        val destinationNotOnPath = packageItem(
+            id = "PKG-345678",
+            weight = 20.0,
+            origin = currentHub,
+            destination = destinationOutsidePath
+        )
+
+        val wrongOrigin = packageItem(
+            id = "PKG-456789",
+            weight = 20.0,
+            origin = differentOrigin,
+            destination = returnDestination
+        )
+
+        return listOf(
+            packageTooHeavy,
+            destinationNotOnPath,
+            wrongOrigin
+        )
     }
 
     private fun warehouse(id: String) = Warehouse(

@@ -61,36 +61,46 @@ class FindOptimalPathUseCase(
             }
         }
 
-        val adjacencyMap = buildWeightedAdjacencyMap()
+        val path = findUncachedPath(source, destination)
 
+        routePathCache.put(cacheKey, path)
+
+        return path
+    }
+    private suspend fun findUncachedPath(
+        source: Warehouse,
+        destination: Warehouse
+    ): List<Warehouse> {
+
+        val adjacencyMap = buildWeightedAdjacencyMap()
         val state = createInitialState(adjacencyMap)
 
         if (
             source !in state.distances ||
             destination !in state.distances
         ) {
-            return emptyList<Warehouse>().also { path ->
-                routePathCache.put(cacheKey, path)
-            }
+            return emptyList()
         }
 
         state.distances[source] = 0.0
 
         val dijkstraTimer = TimeSource.Monotonic.markNow()
+
         runDijkstra(
             destination = destination,
             state = state,
             adjacencyMap = adjacencyMap
         )
-        recordDijkstra(dijkstraTimer.elapsedNow().inWholeNanoseconds)
 
-        val path = reconstructPath(
+        recordDijkstra(
+            dijkstraTimer.elapsedNow().inWholeNanoseconds
+        )
+
+        return reconstructPath(
             parentMap = state.parents,
             source = source,
             destination = destination
         )
-        routePathCache.put(cacheKey, path)
-        return path
     }
 
     private suspend fun buildWeightedAdjacencyMap():
@@ -154,7 +164,12 @@ class FindOptimalPathUseCase(
         state: DijkstraState,
         adjacencyMap: Map<Warehouse, List<Route>>
     ) {
-        while (hasReachableWarehouse(state)) {
+        while (
+            state.distances.any { (warehouse, cost) ->
+                warehouse !in state.visited &&
+                        cost < Double.POSITIVE_INFINITY
+            }
+        ) {
             val current = findLowestCostWarehouse(state)
 
             if (current == destination) {
@@ -192,16 +207,6 @@ class FindOptimalPathUseCase(
         if (newCost < state.distances.getValue(neighbor)) {
             state.distances[neighbor] = newCost
             state.parents[neighbor] = current
-        }
-    }
-
-    private fun hasReachableWarehouse(
-        state: DijkstraState
-    ): Boolean {
-
-        return state.distances.any { (warehouse, cost) ->
-            warehouse !in state.visited &&
-                    cost < Double.POSITIVE_INFINITY
         }
     }
 

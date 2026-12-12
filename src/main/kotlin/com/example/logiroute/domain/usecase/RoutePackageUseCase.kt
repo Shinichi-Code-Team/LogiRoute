@@ -35,22 +35,24 @@ class RoutePackageUseCase(
             .find { it.id == warehouseId }
             ?: throw LogisticsException.WarehouseNotFoundException(warehouseId)
     }
-
     private fun validateRerouteEligibility(
         packageItem: Package,
         newDestinationId: String
     ) {
+        require(packageItem.destination.id != newDestinationId) {
+            "Package already destined to this warehouse"
         require (packageItem.destination.id != newDestinationId) {
                 "Package already destined to this warehouse"
         }
     }
-
     private fun transferPackageToNewDestination(
         packageItem: Package,
         newDestination: Warehouse
     ) {
         val removed = packageItem.origin.removePackage(packageItem)
 
+        check(removed) {
+            "Failed to remove package from origin warehouse"
         check (!removed) {
                 "Failed to remove package from origin warehouse"
         }
