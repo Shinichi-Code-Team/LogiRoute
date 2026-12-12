@@ -15,16 +15,13 @@ class AssignPackagesToBestFitVehiclesUseCase(
     const val MIN_COST_SAVING_RATIO = 0.25
     const val PERCENTAGE_MULTIPLIER = 100.0
 }
-
     operator fun invoke(
         packages: List<Package>,
         vehicles: List<Vehicle>
     ): List<VehicleAssignment> {
 
         val assignments = vehicles
-            .associateWith {
-                emptyList<Package>()
-            }
+            .associateWith { emptyList<Package>() }
             .toMutableMap()
 
         val remainingCapacities = vehicles
@@ -36,51 +33,51 @@ class AssignPackagesToBestFitVehiclesUseCase(
             .toMutableMap()
 
         packages.forEach { packageItem ->
-
-            val candidates = findCandidateVehicles(
-                packageItem = packageItem,
-                vehicles = vehicles,
-                remainingCapacities =
-                    remainingCapacities
+            val selectedVehicle = selectVehicle(
+                packageItem,
+                vehicles,
+                remainingCapacities
             )
 
-            val bestFitVehicle = findBestFitVehicle(
-                packageItem = packageItem,
-                candidates = candidates,
-                remainingCapacities =
-                    remainingCapacities
-            )
-                ?: throw LogisticsException
-                    .NoSuitableVehicleException(
-                        "No suitable vehicle found for package ${packageItem.id}"
-                    )
-
-            val selectedVehicle =
-                findCostEfficientAlternative(
-                    packageItem = packageItem,
-                    bestFitVehicle = bestFitVehicle,
-                    candidates = candidates,
-                    remainingCapacities =
-                        remainingCapacities
-                ) ?: bestFitVehicle
-
-            assignments[selectedVehicle] = assignments
-                    .getValue(selectedVehicle) +
-                        packageItem
+            assignments[selectedVehicle] =
+                assignments.getValue(selectedVehicle) + packageItem
 
             remainingCapacities[selectedVehicle] =
-                remainingCapacities
-                    .getValue(selectedVehicle) -
+                remainingCapacities.getValue(selectedVehicle) -
                         packageItem.weight
         }
 
         return buildAssignments(
             assignments = assignments,
-            remainingCapacities =
-                remainingCapacities
+            remainingCapacities = remainingCapacities
         )
     }
+    private fun selectVehicle(
+        packageItem: Package,
+        vehicles: List<Vehicle>,
+        remainingCapacities: Map<Vehicle, Double>
+    ): Vehicle {
+        val candidates = findCandidateVehicles(
+            packageItem = packageItem,
+            vehicles = vehicles,
+            remainingCapacities = remainingCapacities
+        )
 
+        val bestFitVehicle = findBestFitVehicle(
+            packageItem = packageItem,
+            candidates = candidates,
+            remainingCapacities = remainingCapacities
+        ) ?: throw LogisticsException.NoSuitableVehicleException(
+            "No suitable vehicle found for package ${packageItem.id}"
+        )
+
+        return findCostEfficientAlternative(
+            packageItem = packageItem,
+            bestFitVehicle = bestFitVehicle,
+            candidates = candidates,
+            remainingCapacities = remainingCapacities
+        ) ?: bestFitVehicle
+    }
     private fun findCandidateVehicles(
         packageItem: Package,
         vehicles: List<Vehicle>,

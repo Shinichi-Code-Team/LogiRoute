@@ -31,29 +31,14 @@ class PrioritizeShipmentConsolidationUseCaseTest {
         34.6
     )
 
+
     @Test
     fun `should prioritize the main and compatible packages by priority and weight`() {
         // Given
-        val mainPackage = packageItem(
-            "PKG-000001",
-            50.0,
-            Priority.STANDARD
-        )
-        val urgentHeavierPackage = packageItem(
-            "PKG-000002",
-            30.0,
-            Priority.URGENT
-        )
-        val urgentLighterPackage = packageItem(
-            "PKG-000003",
-            20.0,
-            Priority.URGENT
-        )
-        val lowPriorityPackage = packageItem(
-            "PKG-000004",
-            10.0,
-            Priority.LOW
-        )
+        val mainPackage = packageItem("PKG-000001", 50.0, Priority.STANDARD)
+        val urgentHeavierPackage = packageItem("PKG-000002", 30.0, Priority.URGENT)
+        val urgentLighterPackage = packageItem("PKG-000003", 20.0, Priority.URGENT)
+        val lowPriorityPackage = packageItem("PKG-000004", 10.0, Priority.LOW)
 
         val request = ConsolidationOpportunityRequest(
             mainPackage = mainPackage,

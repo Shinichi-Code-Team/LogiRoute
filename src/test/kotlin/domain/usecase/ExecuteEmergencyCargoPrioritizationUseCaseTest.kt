@@ -18,6 +18,7 @@ import kotlin.test.assertTrue
 class ExecuteEmergencyCargoPrioritizationUseCaseTest {
 
     private val packageRepository: PackageRepository = mockk()
+
     private val useCase =
         ExecuteEmergencyCargoPrioritizationUseCase(packageRepository)
 
@@ -31,33 +32,14 @@ class ExecuteEmergencyCargoPrioritizationUseCaseTest {
     fun `should load urgent package without offloading when vehicle has sufficient capacity`() =
         runTest {
             // Given
-            val urgentPackage = Package(
-                "PKG-000001",
-                20.0,
-                warehouseA,
-                warehouseB,
-                Priority.URGENT
-            )
+            val urgentPackage =
+                packageItem("PKG-000001", 20.0, Priority.URGENT)
 
-            val lowPriorityPackage = Package(
-                "PKG-000002",
-                30.0,
-                warehouseA,
-                warehouseB,
-                Priority.LOW
-            )
+            val lowPriorityPackage =
+                packageItem("PKG-000002", 30.0, Priority.LOW)
 
             val vehicle = Vehicle("TRK-0001", 100.0, 2.5, warehouseA)
-
-            val opportunity = RescueOpportunity(
-                urgentPackage = urgentPackage,
-                currentWarehouse = warehouseA,
-                nextHopWarehouse = warehouseB,
-                availableVehicle = vehicle
-            )
-
-            val request =
-                ExecuteEmergencyCargoPrioritizationRequest(opportunity)
+            val request = rescueRequest(urgentPackage, vehicle)
 
             coEvery {
                 packageRepository.getAllPackages()
@@ -77,41 +59,17 @@ class ExecuteEmergencyCargoPrioritizationUseCaseTest {
     fun `should offload low priority packages when vehicle capacity is exceeded by new urgent package`() =
         runTest {
             // Given
-            val urgentPackage = Package(
-                "PKG-000001",
-                80.0,
-                warehouseA,
-                warehouseB,
-                Priority.URGENT
-            )
+            val urgentPackage =
+                packageItem("PKG-000001", 80.0, Priority.URGENT)
 
-            val lowPriorityPackage1 = Package(
-                "PKG-000002",
-                30.0,
-                warehouseA,
-                warehouseB,
-                Priority.LOW
-            )
+            val lowPriorityPackage1 =
+                packageItem("PKG-000002", 30.0, Priority.LOW)
 
-            val lowPriorityPackage2 = Package(
-                "PKG-000003",
-                40.0,
-                warehouseA,
-                warehouseB,
-                Priority.LOW
-            )
+            val lowPriorityPackage2 =
+                packageItem("PKG-000003", 40.0, Priority.LOW)
 
             val vehicle = Vehicle("TRK-0001", 100.0, 2.5, warehouseA)
-
-            val opportunity = RescueOpportunity(
-                urgentPackage = urgentPackage,
-                currentWarehouse = warehouseA,
-                nextHopWarehouse = warehouseB,
-                availableVehicle = vehicle
-            )
-
-            val request =
-                ExecuteEmergencyCargoPrioritizationRequest(opportunity)
+            val request = rescueRequest(urgentPackage, vehicle)
 
             coEvery {
                 packageRepository.getAllPackages()
@@ -131,41 +89,17 @@ class ExecuteEmergencyCargoPrioritizationUseCaseTest {
     fun `should retain urgent packages already in vehicle and only offload low priority packages`() =
         runTest {
             // Given
-            val newUrgentPackage = Package(
-                "PKG-000004",
-                50.0,
-                warehouseA,
-                warehouseB,
-                Priority.URGENT
-            )
+            val newUrgentPackage =
+                packageItem("PKG-000004", 50.0, Priority.URGENT)
 
-            val existingUrgentPackage = Package(
-                "PKG-000005",
-                30.0,
-                warehouseA,
-                warehouseB,
-                Priority.URGENT
-            )
+            val existingUrgentPackage =
+                packageItem("PKG-000005", 30.0, Priority.URGENT)
 
-            val lowPriorityPackage = Package(
-                "PKG-000002",
-                40.0,
-                warehouseA,
-                warehouseB,
-                Priority.LOW
-            )
+            val lowPriorityPackage =
+                packageItem("PKG-000002", 40.0, Priority.LOW)
 
             val vehicle = Vehicle("TRK-0001", 100.0, 2.5, warehouseA)
-
-            val opportunity = RescueOpportunity(
-                urgentPackage = newUrgentPackage,
-                currentWarehouse = warehouseA,
-                nextHopWarehouse = warehouseB,
-                availableVehicle = vehicle
-            )
-
-            val request =
-                ExecuteEmergencyCargoPrioritizationRequest(opportunity)
+            val request = rescueRequest(newUrgentPackage, vehicle)
 
             coEvery {
                 packageRepository.getAllPackages()
@@ -178,11 +112,37 @@ class ExecuteEmergencyCargoPrioritizationUseCaseTest {
             assertEquals(2, plan.loadedUrgentPackages.size)
             assertTrue(plan.loadedUrgentPackages.contains(existingUrgentPackage))
             assertTrue(plan.loadedUrgentPackages.contains(newUrgentPackage))
+
             assertEquals(
                 listOf(lowPriorityPackage),
                 plan.offloadedLowPriorityPackages
             )
+
             assertEquals(80.0, plan.totalWeight)
             assertEquals(20.0, plan.remainingCapacity)
         }
+
+    private fun packageItem(
+        id: String,
+        weight: Double,
+        priority: Priority
+    ) = Package(
+        id,
+        weight,
+        warehouseA,
+        warehouseB,
+        priority
+    )
+
+    private fun rescueRequest(
+        urgentPackage: Package,
+        vehicle: Vehicle
+    ) = ExecuteEmergencyCargoPrioritizationRequest(
+        RescueOpportunity(
+            urgentPackage = urgentPackage,
+            currentWarehouse = warehouseA,
+            nextHopWarehouse = warehouseB,
+            availableVehicle = vehicle
+        )
+    )
 }

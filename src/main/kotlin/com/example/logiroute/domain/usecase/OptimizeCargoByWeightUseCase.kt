@@ -8,7 +8,6 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 class OptimizeCargoByWeightUseCase {
-
     operator fun invoke(
         packages: List<Package>,
         maxCapacityKg: Double,
@@ -33,46 +32,13 @@ class OptimizeCargoByWeightUseCase {
         )
 
         packages.forEachIndexed { index, packageItem ->
-            val weight = toUnits(
-                packageItem.weight,
-                "Package weight",
-                roundUp = true
+            states = extendStates(
+                states,
+                packageItem,
+                index,
+                weightLimit,
+                volumeLimit
             )
-
-            val volume = if (volumeLimit != null) {
-                val packageVolume = requireNotNull(packageItem.volumeM3) {
-                    "Package ${packageItem.id} has no volume."
-                }
-                toUnits(packageVolume, "Package volume", roundUp = true)
-            } else {
-                0
-            }
-
-            val nextStates = LinkedHashMap(states)
-
-            states.forEach { (used, selection) ->
-                val nextWeight = used.weight + weight
-                val nextVolume = used.volume + volume
-
-                if (nextWeight > weightLimit) return@forEach
-                if (volumeLimit != null && nextVolume > volumeLimit) {
-                    return@forEach
-                }
-
-                val capacity = Capacity(nextWeight, nextVolume)
-                val candidate = Selection(
-                    score = selection.score + priorityScore(packageItem.priority),
-                    previous = selection,
-                    index = index
-                )
-                val existing = nextStates[capacity]
-
-                if (existing == null || candidate.score > existing.score) {
-                    nextStates[capacity] = candidate
-                }
-            }
-
-            states = nextStates
         }
 
         val selectedIndexes = mutableListOf<Int>()
@@ -85,7 +51,55 @@ class OptimizeCargoByWeightUseCase {
 
         return selectedIndexes.asReversed().map(packages::get)
     }
+    private fun extendStates(
+        states: LinkedHashMap<Capacity, Selection>,
+        packageItem: Package,
+        index: Int,
+        weightLimit: Int,
+        volumeLimit: Int?
+    ): LinkedHashMap<Capacity, Selection> {
+        val weight = toUnits(
+            packageItem.weight,
+            "Package weight",
+            roundUp = true
+        )
 
+        val volume = if (volumeLimit != null) {
+            val packageVolume = requireNotNull(packageItem.volumeM3) {
+                "Package ${packageItem.id} has no volume."
+            }
+            toUnits(packageVolume, "Package volume", roundUp = true)
+        } else {
+            0
+        }
+
+        val nextStates = LinkedHashMap(states)
+
+        states.forEach { (used, selection) ->
+            val nextWeight = used.weight + weight
+            val nextVolume = used.volume + volume
+
+            if (nextWeight > weightLimit) return@forEach
+            if (volumeLimit != null && nextVolume > volumeLimit) {
+                return@forEach
+            }
+
+            val capacity = Capacity(nextWeight, nextVolume)
+            val candidate = Selection(
+                score = selection.score + priorityScore(packageItem.priority),
+                previous = selection,
+                index = index
+            )
+
+            val existing = nextStates[capacity]
+
+            if (existing == null || candidate.score > existing.score) {
+                nextStates[capacity] = candidate
+            }
+        }
+
+        return nextStates
+    }
     private fun priorityScore(priority: Priority): Int =
         when (priority) {
             Priority.LOW -> LOW_PRIORITY_SCORE

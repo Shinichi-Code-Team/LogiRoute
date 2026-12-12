@@ -5,14 +5,7 @@ import com.example.logiroute.domain.cache.RouteCostMetric
 import com.example.logiroute.domain.cache.RoutePathCache
 import com.example.logiroute.domain.model.Warehouse
 import com.example.logiroute.domain.usecase.FindOptimalPathUseCase
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.*
 import kotlin.time.TimeSource
 
 class RouteCli(
@@ -66,12 +59,7 @@ class RouteCli(
             return
         }
 
-        val key = RouteCacheKey(
-            sourceWarehouseId = origin.id,
-            destinationWarehouseId = destination.id,
-            costMetric = RouteCostMetric.DISTANCE
-        )
-        routePathCache.invalidate(key)
+        invalidateRouteCache(origin, destination)
 
         val initialCacheStats = routePathCache.statistics()
         val initialSearchStats = findOptimalPathUseCase.metricsSnapshot()
@@ -82,11 +70,8 @@ class RouteCli(
         val coldSearchStats = findOptimalPathUseCase.metricsSnapshot()
 
         val repetitions = BENCHMARK_REPETITIONS
-        val warmTimer = TimeSource.Monotonic.markNow()
-        repeat(repetitions) {
-            findOptimalPathUseCase(origin, destination)
-        }
-        val warmElapsedNanos = warmTimer.elapsedNow().inWholeNanoseconds
+        val warmElapsedNanos =
+            measureRepeatedLookups(origin, destination, repetitions)
         val finalCacheStats = routePathCache.statistics()
         val finalSearchStats = findOptimalPathUseCase.metricsSnapshot()
 
@@ -109,6 +94,18 @@ class RouteCli(
         println("Cold lookup cache misses: ${coldCacheStats.misses - initialCacheStats.misses}")
     }
 
+    private suspend fun invalidateRouteCache(
+        origin: Warehouse,
+        destination: Warehouse
+    ) {
+        val key = RouteCacheKey(
+            sourceWarehouseId = origin.id,
+            destinationWarehouseId = destination.id,
+            costMetric = RouteCostMetric.DISTANCE
+        )
+
+        routePathCache.invalidate(key)
+    }
     private suspend fun readWarehouse(label: String): Warehouse? {
         val id = readCliInput("$label warehouse ID:") ?: return null
         return readWarehouseUseCase(id).fold(
@@ -135,7 +132,8 @@ class RouteCli(
             while (isActive) {
                 print("\r$message ${frames[frameIndex % frames.size]}")
                 frameIndex += 1
-                delay(LOADING_FRAME_DELAY_MS)            }
+                delay(LOADING_FRAME_DELAY_MS)
+            }
         }
 
         val result = try {
@@ -148,6 +146,19 @@ class RouteCli(
         }
         println("$message completed.")
         result
+    }
+    private suspend fun measureRepeatedLookups(
+        origin: Warehouse,
+        destination: Warehouse,
+        repetitions: Int
+    ): Long {
+        val warmTimer = TimeSource.Monotonic.markNow()
+
+        repeat(repetitions) {
+            findOptimalPathUseCase(origin, destination)
+        }
+
+        return warmTimer.elapsedNow().inWholeNanoseconds
     }
     private companion object {
         const val BENCHMARK_REPETITIONS = 1_000

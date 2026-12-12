@@ -20,6 +20,9 @@ data class LastMileRouteOptimizationResult(
             }
             ?: 0.0
 
+    val estimatedFuelSavedPercent: Double
+        get() = distanceSavedPercent
+
     private companion object {
         const val MAX_PERCENT = 100.0
     }

@@ -6,6 +6,7 @@ import com.example.logiroute.domain.repository.WarehouseRepository
 import com.example.logiroute.domain.util.SearchState
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import com.example.logiroute.domain.model.Route
 
 class FindFewestHopsBidirectionalRouteUseCase(
     private val warehouseRepository: WarehouseRepository,
@@ -33,8 +34,7 @@ class FindFewestHopsBidirectionalRouteUseCase(
             warehousesDeferred.await() to routesDeferred.await()
         }
 
-        val warehousesById = warehouses
-            .associateBy { warehouse -> warehouse.id }
+        val warehousesById = warehouses.associateBy { it.id }
 
         if (
             source !in warehousesById.values ||
@@ -43,22 +43,8 @@ class FindFewestHopsBidirectionalRouteUseCase(
             return emptyList()
         }
 
-        val forwardMap = warehousesById.values
-            .associateWith { mutableListOf<Warehouse>() }
-
-        val backwardMap = warehousesById.values
-            .associateWith { mutableListOf<Warehouse>() }
-
-        for (route in routes) {
-            val origin =
-                warehousesById[route.origin.id] ?: continue
-
-            val routeDestination =
-                warehousesById[route.destination.id] ?: continue
-
-            forwardMap.getValue(origin).add(routeDestination)
-            backwardMap.getValue(routeDestination).add(origin)
-        }
+        val (forwardMap, backwardMap) =
+            buildAdjacencyMaps(warehousesById, routes)
 
         val forwardState = createSearchState(source)
         val backwardState = createSearchState(destination)
@@ -78,7 +64,31 @@ class FindFewestHopsBidirectionalRouteUseCase(
             backwardParents = backwardState.parents
         )
     }
+    private fun buildAdjacencyMaps(
+        warehousesById: Map<String, Warehouse>,
+        routes: List<Route>
+    ): Pair<Map<Warehouse, List<Warehouse>>,
+            Map<Warehouse, List<Warehouse>>> {
 
+        val forwardMap = warehousesById.values
+            .associateWith { mutableListOf<Warehouse>() }
+
+        val backwardMap = warehousesById.values
+            .associateWith { mutableListOf<Warehouse>() }
+
+        for (route in routes) {
+            val origin =
+                warehousesById[route.origin.id] ?: continue
+
+            val routeDestination =
+                warehousesById[route.destination.id] ?: continue
+
+            forwardMap.getValue(origin).add(routeDestination)
+            backwardMap.getValue(routeDestination).add(origin)
+        }
+
+        return forwardMap to backwardMap
+    }
     private fun createSearchState(
         start: Warehouse
     ): SearchState {
